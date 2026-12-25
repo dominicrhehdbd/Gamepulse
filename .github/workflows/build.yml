@@ -33,6 +33,11 @@ jobs:
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/GamePulse.app Payload/
           test -d Payload/GamePulse.app/PlugIns/GamePulseActivity.appex
+          plist="Payload/GamePulse.app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Delete :NSSupportsLiveActivities' "$plist" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c 'Add :NSSupportsLiveActivities bool true' "$plist"
+          plutil -lint "$plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NSSupportsLiveActivities' "$plist")" = true
           zip -r GamePulse.ipa Payload
 
       - uses: actions/upload-artifact@v4
